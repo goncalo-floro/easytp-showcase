@@ -10,9 +10,24 @@ This tool makes everything needed to show a finished game or website: screenshot
 
 ## Projects from the other tools
 
-Is it a project made with Platformer, Top-Down or Sites? Then skip steps 1 to 3 and run `TOOL make FOLDER`. It recognizes the project, writes the `showcase.json` with the name, the rooms, levels or pages to photograph, and makes everything. Afterwards add `tagline`, `about` and `features` to that file, which only you and the person know, and run it again.
+Is it a game or website made with Platformer, Top-Down or Sites, or do you still have to make it? Then skip all the steps above, and FORMAT.md too. One command does the whole job:
 
-For a website about the project, `TOOL site showcase.json` writes a `site.json` with these texts and pictures, ready for the Sites plugin.
+`TOOL all GAME texts.json`
+
+`GAME` is the project's folder, or the `game.json` (Top-Down) or `recipe.json` (Platformer) that you wrote, and then the game is made first. It takes the pictures, makes the covers, films the game being played, writes the texts, makes a website with the game inside it and a play button, and runs the tests of both. It ends with `OK` for each one. That is the check: don't write tests, players or websites yourself. Look at one picture at the end, `showcase/covers/page.png`.
+
+`texts.json` has only what the project doesn't say. Every part is optional:
+
+```json
+{ "languages": ["pt", "en"],
+  "tagline": { "pt": "…", "en": "One sentence." }, "about": { "pt": "…", "en": "The story, in one or two paragraphs." },
+  "features": [{ "pt": "…", "en": "Cave: blocks to push" }], "controls": [["E", { "pt": "falar", "en": "talk" }]],
+  "shots": [{ "name": "village", "text": { "pt": "…", "en": "The village" } }] }
+```
+
+`languages` can be `pt`, `en` or both, and with only one the texts are plain. In `shots`, a `name` that is the same as a room is photographed without saying how. Without `controls` and `shots` the project's own are used. Every other field of FORMAT.md also works here.
+
+Everything goes to the project's `showcase/` folder: the website is `showcase/site/`, and its game is in `play/` or `jogar/`. Run the same command again after a change. An existing website keeps its pages, and gets the new game and pictures.
 
 ## What makes it good
 

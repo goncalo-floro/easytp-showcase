@@ -2,7 +2,7 @@
 // O que é uma montra: o que se pode escrever, o que pode estar mal e os textos que saem. É igual na interface e no comando.
 globalThis.Core = (() => {
   /** As capas: { nome: [largura, altura, para quê] }. */
-  const SIZES = { itch: [630, 500, ["itch.io", "itch.io"]], social: [1280, 640, ["GitHub e redes sociais", "GitHub and social media"]], page: [1200, 900, ["Build By Us", "Build By Us"]], square: [1080, 1080, ["Quadrada", "Square"]] };
+  const SIZES = { itch: [630, 500, ["itch.io", "itch.io"]], social: [1280, 640, ["GitHub e redes sociais", "GitHub and social media"]], page: [1200, 900, ["Build By Us", "Build By Us"]], square: [1080, 1080, ["Quadrada", "Square"]], wide: [1280, 720, ["YouTube e vídeos", "YouTube and videos"]] };
   const LAYOUTS = { split: ["Cortada", "Split"], single: ["Uma imagem", "One picture"], wall: ["Parede", "Wall"], window: ["Janela", "Window"], phone: ["Telemóvel", "Phone"] };
   const FONTS = { poster: ["Cartaz", "Poster", "Bowlby One", 400], shop: ["Letreiro", "Shop sign", "Caprasimo", 400], pixel: ["Píxeis", "Pixels", "Pixelify Sans", 700], round: ["Redonda", "Round", "Fredoka", 700], clean: ["Simples", "Clean", "Albert Sans", 850] };
   const LANGUAGES = ["pt", "en"], MOVIE = [1280, 720], GIF = [480, 270];
@@ -70,10 +70,11 @@ globalThis.Core = (() => {
   /** Um texto curto para partilhar. Cabe em 280 caracteres, com a ligação a contar 23. */
   function post(show, lang) { const p = parts(show, lang), link = show.links?.play || show.links?.download || show.links?.code || "", room = 280 - (link ? 25 : 0) - show.name.length - 2; let text = p.tag; if (text.length > room) text = `${text.slice(0, room - 1).replace(/\s+\S*$/, "")}…`; return `${show.name}${text ? `: ${text}` : ""}${link ? `\n\n${link}` : ""}\n`; }
   /** Um site para o projeto, no formato da ferramenta Sites. has diz se há vídeo e capa ao lado. */
-  function site(show) {
-    const langs = languages(show), T = f => { const o = Object.fromEntries(langs.map(l => [l, f(l)])); return langs.length > 1 ? o : o[langs[0]]; }, any = f => langs.some(l => f(l)), w = l => words(show, l), pics = used(show).map(s => ({ file: `images/${slug(s.name)}.png`, alt: T(l => caption(s, l)), text: T(l => say(s.text, l)) })), links = Object.entries(show.links ?? {}).filter(([, v]) => v), blocks = [];
+  function site(show, { play = "", video = "" } = {}) {
+    const langs = languages(show), T = f => { const o = Object.fromEntries(langs.map(l => [l, f(l)])); return langs.length > 1 ? o : o[langs[0]]; }, any = f => langs.some(l => f(l)), w = l => words(show, l), pics = used(show).map(s => ({ file: `images/${slug(s.name)}.png`, alt: T(l => caption(s, l)), text: T(l => say(s.text, l)) })), links = [...(play ? [["play", play]] : []), ...Object.entries(show.links ?? {}).filter(([k, v]) => v && !(play && k === "play"))], blocks = [];
     blocks.push({ type: "hero", layout: "cover", title: show.name, text: T(l => say(show.tagline, l)), ...(links.length && { buttons: links.slice(0, 2).map(([k, url]) => ({ text: T(l => w(l)[k]), url })) }), ...(pics[0] && { image: pics[0].file, alt: pics[0].alt }) });
     if (any(l => say(show.about, l).trim())) blocks.push(pics[1] ? { type: "split", layout: "right", title: T(l => w(l).about), text: T(l => say(show.about, l)), image: pics[1].file, alt: pics[1].alt } : { type: "text", title: T(l => w(l).about), text: T(l => say(show.about, l)) });
+    if (video) blocks.push({ type: "video", title: T(l => l === "pt" ? "Vê como é" : "See it in action"), url: video });
     if (list(show.features).length) blocks.push({ type: "cards", title: T(l => w(l).what), items: list(show.features).map(f => { const cut = l => /^([^:.]{2,40}):\s+(.+)$/s.exec(say(f, l)); return { title: T(l => cut(l)?.[1] ?? say(f, l)), text: T(l => { const t = cut(l)?.[2] ?? ""; return t && t[0].toUpperCase() + t.slice(1); }) }; }) });
     const more = pics.slice(any(l => say(show.about, l).trim()) ? 2 : 1); if (more.length) blocks.push({ type: "gallery", title: T(l => w(l).shots), items: more.map(p => ({ image: p.file, alt: p.alt, caption: p.alt })) });
     if (list(show.controls).length) blocks.push({ type: "text", title: T(l => w(l).how), text: T(l => list(show.controls).map(([k, d]) => `- **${say(k, l)}**: ${say(d, l)}`).join("\n")) });

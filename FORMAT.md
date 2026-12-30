@@ -1,5 +1,7 @@
 # showcase.json
 
+For a project from Platformer, Top-Down or Sites, `shots`, `site`, `controls` and `video` can be missing: they come from the project.
+
 One file describes the whole showcase. Only `name` and `shots` are needed.
 
 ```json
@@ -57,7 +59,7 @@ Each starts on a clean page. A thing is the text people see, the name of a field
 - `layout`: `split` (two or three pictures cut at an angle), `single`, `wall` (all of them, tilted), `window` or `phone`.
 - `font`: `poster`, `shop`, `pixel`, `round` or `clean`.
 - `shots`: names, in order. `title: false` leaves the name out, and `tagline: true` adds the sentence.
-- `sizes`: `itch` (630×500), `social` (1280×640), `page` (1200×900), `square` (1080×1080). All of them when it is missing.
+- `sizes`: `itch` (630×500), `social` (1280×640), `page` (1200×900), `square` (1080×1080), `wide` (1280×720). All of them when it is missing.
 
 ## video
 

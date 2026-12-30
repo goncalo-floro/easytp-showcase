@@ -8,10 +8,8 @@ const WAIT = 8000, sleep = ms => new Promise(r => setTimeout(r, ms));
 export const SIZES = { computer: [1280, 720], phone: [390, 844], tablet: [820, 1180] };
 export const sizeOf = v => Array.isArray(v) ? v : SIZES[v] ?? SIZES.computer;
 
-/** Lê um passo: os da ferramenta Testes, e também hold (manter uma ou mais teclas). */
+/** Lê um passo, com a gramática da ferramenta Testes. */
 export function step(text) {
-    const hold = /^hold\s+(\S+(?:\s*\+\s*\S+)*)\s+(\d+(?:\.\d+)?)$/.exec(String(text).trim()); if (hold) return { verb: 'hold', keys: hold[1].split('+').map(k => k.trim()), seconds: +hold[2] };
-    if (/^hold\b/.test(text)) return { problem: 'hold' };
     return Grammar.parse(text);
 }
 const CAN = ['open', 'reload', 'click', 'double', 'hover', 'type', 'choose', 'check', 'uncheck', 'press', 'hold', 'drag', 'see', 'gone', 'dark', 'light', 'wait', 'js'];

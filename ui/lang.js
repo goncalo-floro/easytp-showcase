@@ -3,6 +3,7 @@
 // Português: [espanhol, francês, alemão]. Falta uma? Aparece em inglês, e node making/lang.mjs diz qual é.
 globalThis.LANGS = ["es", "fr", "de"];
 globalThis.TEXTS = {
+  "YouTube e vídeos": ["YouTube y vídeos", "YouTube et vidéos", "YouTube und Videos"],
   "Abre no Sites, já com os textos e as imagens.": ["Se abre en Sites, ya con los textos y las imágenes.", "S'ouvre dans Sites, avec les textes et les images.", "Öffnet sich in Sites, schon mit Texten und Bildern."],
   "Fazer um site com isto": ["Hacer una web con esto", "Faire un site avec ça", "Daraus eine Website machen"],
   "Não consegui passar para lá: este browser não deixa guardar. Experimenta fora do modo privado.": ["No he podido llevarlo: este navegador no deja guardar. Prueba fuera del modo privado.", "Impossible de l'emporter : ce navigateur ne permet pas d'enregistrer. Essaie hors de la navigation privée.", "Das hat nicht geklappt: Dieser Browser lässt kein Speichern zu. Versuche es außerhalb des privaten Modus."],
@@ -119,7 +120,7 @@ globalThis.TEXTS = {
   "Fazer": ["Hacer", "Créer", "Machen"],
   "montra": ["escaparate", "vitrine", "Schaufenster"],
   "Não deu: ": ["No funcionó: ", "Ça n'a pas marché : ", "Hat nicht geklappt: "],
-  "Vão as imagens, quatro capas e os textos, cada coisa na pasta do sítio para onde vai.": ["Van las imágenes, cuatro portadas y los textos, cada cosa en la carpeta de su destino.", "Tu reçois les images, quatre couvertures et les textes, chacun dans le dossier de sa destination.", "Du bekommst die Bilder, vier Titelbilder und die Texte, jeweils im Ordner für ihr Ziel."],
+  "Vão as imagens, cinco capas e os textos, cada coisa na pasta do sítio para onde vai.": ["Van las imágenes, cinco portadas y los textos, cada cosa en la carpeta de su destino.", "Tu reçois les images, cinq couvertures et les textes, chacun dans le dossier de sa destination.", "Du bekommst die Bilder, fünf Titelbilder und die Texte, jeweils im Ordner für ihr Ziel."],
   "demora": ["tarda", "prend", "dauert"],
   "Vídeo: este browser não sabe gravar": ["Vídeo: este navegador no puede grabar", "Vidéo : ce navigateur ne sait pas enregistrer", "Video: Dieser Browser kann nicht aufnehmen"],
   "As tuas imagens": ["Tus imágenes", "Tes images", "Deine Bilder"],

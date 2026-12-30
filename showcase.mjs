@@ -10,7 +10,8 @@ import { parseArgs } from 'node:util';
 import './ui/core.js';
 import { film, shoot, wrong } from './cli/play.mjs';
 import { make } from './cli/make.mjs';
-import { understand } from './cli/project.mjs';
+import { made, understand } from './cli/project.mjs';
+import { game, website } from './cli/website.mjs';
 import { open } from './cli/serve.mjs';
 
 const pt = /^pt/i.test(process.env.EASY_TEMPLATES_LANG || process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale), say = (a, b) => pt ? a : b, stop = text => { console.error(text); process.exit(1); };
@@ -19,7 +20,11 @@ const HELP = say(`Montra: imagens, capas, vídeo e textos para mostrar um jogo o
   showcase example               escreve um showcase.json para começares
   showcase check [showcase.json] diz o que falta, sem abrir nada
   showcase shots [showcase.json] tira só as imagens, para veres se os passos estão bem
-  showcase make  [showcase.json] faz tudo
+  showcase all JOGO [textos.json] tudo de uma vez. JOGO é a pasta de um projeto das outras
+                                 ferramentas, ou o game.json ou recipe.json, e aí faz
+                                 também o jogo: imagens, capas, vídeo, textos, e um site com o
+                                 jogo lá dentro. No fim corre os testes do jogo e do site
+  showcase make  [showcase.json] faz tudo, menos o site
   showcase site  [showcase.json] prepara um site para a ferramenta Sites, com estes textos e imagens
 
   Em vez do ficheiro podes dar a pasta de um projeto feito com o Platformer, o Top-Down
@@ -32,7 +37,11 @@ const HELP = say(`Montra: imagens, capas, vídeo e textos para mostrar um jogo o
   showcase example               writes a showcase.json to start from
   showcase check [showcase.json] says what is missing, without opening anything
   showcase shots [showcase.json] takes only the pictures, to see if the steps are right
-  showcase make  [showcase.json] makes everything
+  showcase all GAME [texts.json]  everything at once. GAME is the folder of a project from the
+                                 other tools, or its game.json or recipe.json, and then
+                                 the game is made too: pictures, covers, video, texts, and a website
+                                 with the game inside. Then it runs the game's and the site's tests
+  showcase make  [showcase.json] makes everything but the website
   showcase site  [showcase.json] prepares a website for the Sites tool, with these texts and pictures
 
   Instead of the file, you can give the folder of a project made with Platformer, Top-Down
@@ -44,16 +53,18 @@ const HELP = say(`Montra: imagens, capas, vídeo e textos para mostrar um jogo o
 const EXAMPLE = { name: say('O meu jogo', 'My game'), tagline: say('Uma frase a dizer o que é.', 'One sentence saying what it is.'), about: say('Um ou dois parágrafos.', 'A paragraph or two.'), features: [say('Níveis: dez, cada um mais difícil', 'Levels: ten, each one harder')], controls: [[say('Setas', 'Arrows'), say('andar', 'walk')]], links: { play: '', code: '' }, tags: [], languages: [say('pt', 'en')], site: '.', shots: [{ name: 'menu', do: [] }, { name: say('jogo', 'game'), do: ['press Enter', 'hold ArrowRight 1'], text: say('Salta por cima de tudo', 'Jump over everything') }], cover: { layout: 'split', font: 'poster' }, video: { do: ['press Enter', 'hold ArrowRight 2'], from: 1 } };
 
 let args; try { args = parseArgs({ allowPositionals: true, options: { out: { type: 'string' }, only: { type: 'string' }, 'no-video': { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }); } catch (e) { stop(e.message); }
-const { values: o, positionals: [command = 'help', given = 'showcase.json'] } = args;
+const { values: o, positionals: [command = 'help', given = 'showcase.json', texts] } = args;
 if (o.help || command === 'help') { console.log(HELP); process.exit(); }
 if (command === 'example') { if (existsSync(given)) stop(say(`Já existe ${given}`, `${given} already exists`)); writeFileSync(given, JSON.stringify(EXAMPLE, null, 2) + '\n'); console.log(given); process.exit(); }
-if (!['check', 'shots', 'make', 'site'].includes(command)) stop(`${say('Não há esse comando', 'No such command')}: ${command}\n\n${HELP}`);
+if (!['check', 'shots', 'make', 'site', 'all'].includes(command)) stop(`${say('Não há esse comando', 'No such command')}: ${command}\n\n${HELP}`);
 
-let file = path.resolve(given); if (existsSync(file) && statSync(file).isDirectory() || !existsSync(file) && given === 'showcase.json') {
+let file = path.resolve(given); if (command === 'all' && existsSync(file) && statSync(file).isFile()) { try { const folder = game(file); if (folder) file = folder; } catch (e) { stop(e.message); } }
+ if (existsSync(file) && statSync(file).isDirectory() || !existsSync(file) && given === 'showcase.json') {
     const folder = given === 'showcase.json' ? process.cwd() : file; file = path.join(folder, 'showcase.json');
-    if (!existsSync(file)) { const { show, problem, tool } = understand(folder, say); if (problem) stop(problem); writeFileSync(file, JSON.stringify(show, null, 2) + '\n'); console.log(`${path.relative(process.cwd(), file) || file} (${tool})`); }
+    if (!existsSync(file)) { const { show, problem, tool } = understand(folder, say); if (problem) stop(problem); if (!texts && command !== 'all') writeFileSync(file, JSON.stringify(show, null, 2) + '\n'); if (!texts && command !== 'all') console.log(`${path.relative(process.cwd(), file) || file} (${tool})`); }
 }
-const root = path.dirname(file); let show; try { show = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { stop(e.code === 'ENOENT' ? say(`Não encontro ${given}. Começa com: showcase example`, `Can't find ${given}. Start with: showcase example`) : `${given}: ${e.message}`); }
+const root = path.dirname(file), from = texts ? path.resolve(texts) : file, project = made(root).tool; let show; try { show = command === 'all' && !texts && !existsSync(file) ? {} : JSON.parse(readFileSync(from, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { stop(e.code === 'ENOENT' ? say(`Não encontro ${given}. Começa com: showcase example`, `Can't find ${given}. Start with: showcase example`) : `${given}: ${e.message}`); }
+if (project && show && typeof show === 'object' && !Array.isArray(show) && (!Array.isArray(show.shots) || show.shots.some(s => s && s.do === undefined && s.image === undefined))) { const got = understand(root, say, show); if (got.problem) stop(got.problem); show = got.show; } // um ficheiro só com os textos: o resto vem do projeto
 if (o['no-video']) show.video = false; if (show.links) for (const k of Object.keys(show.links)) if (!show.links[k]) delete show.links[k];
 const problems = Core.check(show, say), errors = [...problems.filter(p => !p.warn).map(p => p.text), ...(show && typeof show === 'object' ? wrong(show, say) : [])]; for (const [i, s] of (Array.isArray(show?.shots) ? show.shots : []).entries()) if (typeof s?.image === 'string' && !existsSync(path.resolve(root, s.image))) errors.push(`shots[${i}].image: ${say('não encontro', "can't find")} ${s.image}`);
 const hints = problems.filter(p => p.warn).map(p => `${say('Aviso', 'Note')}: ${p.text}`); if (errors.length) stop([...errors, ...hints].join('\n')); if (hints.length) console.log(hints.join('\n')); if (command === 'check') { console.log('OK'); process.exit(); }
@@ -78,10 +89,11 @@ function site(pics) {
 }
 try {
     if (o.only) { const one = show.shots.filter(s => Core.slug(s.name) === Core.slug(o.only)); if (!one.length) throw new Error(`${say('Não há essa imagem. Há', 'No such picture. There is')}: ${show.shots.map(s => s.name).join(', ')}`); if (command === 'shots') show.shots = one; }
-    const done = command === 'site' && show.shots.every(s => s.image !== undefined || existsSync(path.join(out, 'shots', `${Core.slug(s.name)}.png`))), plays = !done && show.shots.some(s => s.image === undefined) || show.video?.do && command === 'make', where = typeof show.site === 'string' ? /^https?:/.test(show.site) ? { url: show.site } : { folder: show.site } : show.site; if (command !== 'site' || plays) chrome = await browser(); if (plays) web = await open(where, root, say);
+    const done = command === 'site' && show.shots.every(s => s.image !== undefined || existsSync(path.join(out, 'shots', `${Core.slug(s.name)}.png`))), plays = !done && show.shots.some(s => s.image === undefined) || show.video?.do && ['make', 'all'].includes(command), where = typeof show.site === 'string' ? /^https?:/.test(show.site) ? { url: show.site } : { folder: show.site } : show.site; if (command !== 'site' || plays) chrome = await browser(); if (plays) web = await open(where, root, say);
     const say2 = { say, url: web?.url, language: Core.languages(show)[0] === 'pt' ? 'pt-PT' : 'en-GB', scale: show.zoom }, own = Object.fromEntries(show.shots.filter(s => s.image !== undefined).map(s => [Core.slug(s.name), path.resolve(root, s.image)]));
-    const taken = plays ? await shoot(chrome, show, say2, command !== 'make' ? path.join(out, 'shots') : path.join(temp, 'shots')) : {};
+    const taken = plays ? await shoot(chrome, show, say2, ['shots', 'site'].includes(command) ? path.join(out, 'shots') : path.join(temp, 'shots')) : {};
     if (command === 'shots') console.log(Object.values(taken).map(f => path.relative(process.cwd(), f)).join('\n'));
     else if (command === 'site') site(Object.fromEntries(show.shots.map(s => Core.slug(s.name)).map(n => [n, own[n] ?? taken[n] ?? path.join(out, 'shots', `${n}.png`)])));
     else { const clip = show.video?.do ? await film(chrome, show, say2, path.join(temp, 'film')) : null, pics = Object.fromEntries(show.shots.map(s => Core.slug(s.name)).map(n => [n, own[n] ?? taken[n]])); const made = await make(chrome, show, pics, clip, out, { tell: () => {} }); console.log(`${path.relative(process.cwd(), out) || '.'}/`); for (const f of made.filter(f => /^(covers|video)/.test(f))) console.log(`  ${f} (${kb(path.join(out, f))})`); console.log(`  shots/ (${show.shots.length})   itch/   github/   buildbyus/   social/`); }
+    if (command === 'all') { await chrome.close().catch(() => {}); chrome = null; website({ show, root, out, project, say }); }
 } catch (e) { process.exitCode = 1; console.error(e.message); } finally { await chrome?.close().catch(() => {}); web?.close?.(); rmSync(temp, { recursive: true, force: true }); }
