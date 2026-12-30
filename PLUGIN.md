@@ -8,6 +8,12 @@ This tool makes everything needed to show a finished game or website: screenshot
 4. `TOOL make showcase.json` makes everything in `showcase/`, in some seconds. Look at `covers/page.png` once, and change `layout`, `shots` or `focus` if something important is hidden.
 5. Say in one or two sentences what is in the folder. Don't publish or upload anything unless you were asked to.
 
+## Projects from the other tools
+
+Is it a project made with Platformer, Top-Down or Sites? Then skip steps 1 to 3 and run `TOOL make FOLDER`. It recognizes the project, writes the `showcase.json` with the name, the rooms, levels or pages to photograph, and makes everything. Afterwards add `tagline`, `about` and `features` to that file, which only you and the person know, and run it again.
+
+For a website about the project, `TOOL site showcase.json` writes a `site.json` with these texts and pictures, ready for the Sites plugin.
+
 ## What makes it good
 
 - **Three or four pictures**, each showing a different thing. The first is the most beautiful one.

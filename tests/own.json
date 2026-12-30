@@ -148,6 +148,24 @@
     "click \"Abrir\"",
     "js Show().name === 'Do ficheiro' && Show().cover.layout === 'wall' && !Show().shots.length"
    ]
+  },
+  {
+   "name": "Das outras ferramentas, e para o Sites",
+   "do": [
+    "see Põe o teu projeto na montra",
+    "js new Promise(ok => { const o = indexedDB.open('easytp-pass', 1); o.onupgradeneeded = () => o.result.createObjectStore('all'); o.onsuccess = async () => { const bytes = await (await fetch('ui/sample/cave.png'.replace('ui/', ''))).arrayBuffer(), t = o.result.transaction('all', 'readwrite'); t.objectStore('all').put({ from: 'topdown', time: Date.now(), work: { name: 'Jogo que veio', languages: ['pt'], shots: [{ name: 'Sala', image: '1.png' }] }, files: [{ name: '1.png', type: 'image/png', bytes }] }, 'showcase'); t.oncomplete = () => { o.result.close(); ok(true); }; }; })",
+    "reload",
+    "see O projeto",
+    "js Show().name === 'Jogo que veio' && Pics.map().size === 1",
+    "wait 1000",
+    "reload",
+    "js Show().name === 'Jogo que veio'",
+    "js (() => { globalThis.sent = null; easytp.pass = async (to, work, files) => { sent = [to, work.name, Object.keys(files).join()]; return true; }; return true; })()",
+    "click Exportar",
+    "click Fazer um site com isto",
+    "wait 500",
+    "js sent?.join() === 'sites,Jogo que veio,sala.png'"
+   ]
   }
  ]
 }

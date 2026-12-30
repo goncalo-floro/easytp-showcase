@@ -45,7 +45,7 @@ globalThis.Core = (() => {
   }
 
   // ---------- os textos ----------
-  const W = { pt: { play: "Jogar", see: "Experimentar", download: "Descarregar", code: "Ver o código", what: "O que tem", how: "Como se joga", by: "Feito por", shots: "Imagens" }, en: { play: "Play", see: "Try it", download: "Download", code: "See the code", what: "What's in it", how: "How to play", by: "Made by", shots: "Pictures" } };
+  const W = { pt: { play: "Jogar", see: "Experimentar", download: "Descarregar", code: "Ver o código", what: "O que tem", how: "Como se joga", by: "Feito por", shots: "Imagens", about: "Sobre" }, en: { play: "Play", see: "Try it", download: "Download", code: "See the code", what: "What's in it", how: "How to play", by: "Made by", shots: "Pictures", about: "About" } };
   const safe = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), paragraphs = t => t.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
   const caption = (s, lang) => say(s.text, lang).trim() || s.name, used = show => show.shots ?? [];
   /** Só se joga um jogo: o resto experimenta-se. */
@@ -69,8 +69,18 @@ globalThis.Core = (() => {
   }
   /** Um texto curto para partilhar. Cabe em 280 caracteres, com a ligação a contar 23. */
   function post(show, lang) { const p = parts(show, lang), link = show.links?.play || show.links?.download || show.links?.code || "", room = 280 - (link ? 25 : 0) - show.name.length - 2; let text = p.tag; if (text.length > room) text = `${text.slice(0, room - 1).replace(/\s+\S*$/, "")}…`; return `${show.name}${text ? `: ${text}` : ""}${link ? `\n\n${link}` : ""}\n`; }
+  /** Um site para o projeto, no formato da ferramenta Sites. has diz se há vídeo e capa ao lado. */
+  function site(show) {
+    const langs = languages(show), T = f => { const o = Object.fromEntries(langs.map(l => [l, f(l)])); return langs.length > 1 ? o : o[langs[0]]; }, any = f => langs.some(l => f(l)), w = l => words(show, l), pics = used(show).map(s => ({ file: `images/${slug(s.name)}.png`, alt: T(l => caption(s, l)), text: T(l => say(s.text, l)) })), links = Object.entries(show.links ?? {}).filter(([, v]) => v), blocks = [];
+    blocks.push({ type: "hero", layout: "cover", title: show.name, text: T(l => say(show.tagline, l)), ...(links.length && { buttons: links.slice(0, 2).map(([k, url]) => ({ text: T(l => w(l)[k]), url })) }), ...(pics[0] && { image: pics[0].file, alt: pics[0].alt }) });
+    if (any(l => say(show.about, l).trim())) blocks.push(pics[1] ? { type: "split", layout: "right", title: T(l => w(l).about), text: T(l => say(show.about, l)), image: pics[1].file, alt: pics[1].alt } : { type: "text", title: T(l => w(l).about), text: T(l => say(show.about, l)) });
+    if (list(show.features).length) blocks.push({ type: "cards", title: T(l => w(l).what), items: list(show.features).map(f => { const cut = l => /^([^:.]{2,40}):\s+(.+)$/s.exec(say(f, l)); return { title: T(l => cut(l)?.[1] ?? say(f, l)), text: T(l => { const t = cut(l)?.[2] ?? ""; return t && t[0].toUpperCase() + t.slice(1); }) }; }) });
+    const more = pics.slice(any(l => say(show.about, l).trim()) ? 2 : 1); if (more.length) blocks.push({ type: "gallery", title: T(l => w(l).shots), items: more.map(p => ({ image: p.file, alt: p.alt, caption: p.alt })) });
+    if (list(show.controls).length) blocks.push({ type: "text", title: T(l => w(l).how), text: T(l => list(show.controls).map(([k, d]) => `- **${say(k, l)}**: ${say(d, l)}`).join("\n")) });
+    return { name: show.name, description: T(l => say(show.tagline, l)), languages: langs, look: "arcada", ...(show.color && { style: { accent: show.color } }), pages: [{ id: langs[0] === "pt" ? "inicio" : "home", title: T(l => l === "pt" ? "Início" : "Home"), blocks }] };
+  }
   /** Todos os ficheiros de texto: { caminho: texto }. */
   function texts(show, more) { const out = {}, langs = languages(show); langs.forEach((l, i) => { const end = i ? `.${l}` : ""; out[`itch/${i ? `page.${l}` : "page"}.html`] = itch(show, l); out[`github/README${end}.md`] = readme(show, l, more); out[`social/post${end}.txt`] = post(show, l); out[`buildbyus/${slug(show.name)}/pagina${l === "pt" || !i && !langs.includes("pt") ? "" : `.${l}`}.md`] = page(show, l); }); out[`buildbyus/${slug(show.name)}/projeto.json`] = project(show); return out; }
   const parse = text => JSON.parse(text.replace(/^\uFEFF/, "").replace(/^[^{]*?(?=\{)/, "").replace(/\}[^}]*$/, "}"));
-  return { inPage, SIZES, LAYOUTS, FONTS, LANGUAGES, MOVIE, GIF, KEYS, check, say, languages, slug, contrast, mix, inkOn, caption, itch, readme, page, project, post, texts, parse, list };
+  return { inPage, SIZES, LAYOUTS, FONTS, LANGUAGES, MOVIE, GIF, KEYS, check, say, languages, slug, contrast, mix, inkOn, caption, itch, readme, page, project, post, site, texts, parse, list };
 })();

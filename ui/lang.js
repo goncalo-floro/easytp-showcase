@@ -3,6 +3,9 @@
 // Português: [espanhol, francês, alemão]. Falta uma? Aparece em inglês, e node making/lang.mjs diz qual é.
 globalThis.LANGS = ["es", "fr", "de"];
 globalThis.TEXTS = {
+  "Abre no Sites, já com os textos e as imagens.": ["Se abre en Sites, ya con los textos y las imágenes.", "S'ouvre dans Sites, avec les textes et les images.", "Öffnet sich in Sites, schon mit Texten und Bildern."],
+  "Fazer um site com isto": ["Hacer una web con esto", "Faire un site avec ça", "Daraus eine Website machen"],
+  "Não consegui passar para lá: este browser não deixa guardar. Experimenta fora do modo privado.": ["No he podido llevarlo: este navegador no deja guardar. Prueba fuera del modo privado.", "Impossible de l'emporter : ce navigateur ne permet pas d'enregistrer. Essaie hors de la navigation privée.", "Das hat nicht geklappt: Dieser Browser lässt kein Speichern zu. Versuche es außerhalb des privaten Modus."],
 
   "Cancelar": ["Cancelar", "Annuler", "Abbrechen"],
   "Nome": ["Nombre", "Nom", "Name"],

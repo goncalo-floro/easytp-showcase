@@ -31,6 +31,12 @@ npx github:goncalo-floro/easytp-showcase make    # faz tudo
 
 O comando precisa do [Node](https://nodejs.org). O browser instala-se sozinho na primeira vez, e o vídeo sai em `.mp4` se tiveres o [FFmpeg](https://ffmpeg.org/download.html), ou em `.webm` se não tiveres.
 
+## Com as outras ferramentas
+
+- **Fizeste o jogo no [Platformer](https://github.com/goncalo-floro/easytp-platformer) ou no [Top-Down](https://github.com/goncalo-floro/easytp-topdown)?** No Exportar de lá, "Fazer capas e vídeo" traz as imagens para aqui.
+- **Queres um site?** No Exportar daqui, "Fazer um site com isto" abre o [Sites](https://github.com/goncalo-floro/easytp-sites) com os textos e as imagens no lugar.
+- **No comando:** `showcase make PASTA` percebe sozinho um projeto do Platformer, do Top-Down ou do Sites.
+
 ## Para uma IA
 
 Um ficheiro curto descreve a montra toda. Está no [FORMAT.md](FORMAT.md).

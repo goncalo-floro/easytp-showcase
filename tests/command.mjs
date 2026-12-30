@@ -1,7 +1,7 @@
 // O comando, do princípio ao fim, num jogo pequeno. Uso: node tests/command.mjs
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +31,13 @@ try {
     const gif = readFileSync(path.join(temp, 'showcase/video.gif')); assert.equal(gif.toString('latin1', 0, 6), 'GIF89a'); assert.equal(gif.at(-1), 0x3b); const movie = ffmpeg() ? 'video.mp4' : 'video.webm'; assert.ok(readFileSync(path.join(temp, 'showcase', movie)).length > 20000);
     if (ffmpeg()) for (const [f, count] of [['video.gif', 40], ['video.mp4', 120]]) { const o = spawnSync('ffmpeg', ['-v', 'error', '-i', path.join(temp, 'showcase', f), '-f', 'framemd5', '-'], { encoding: 'utf8' }); assert.equal(o.stderr, '', f); const sums = o.stdout.split('\n').filter(l => /^0,/.test(l)).map(l => l.split(',').at(-1)); assert.ok(sums.length >= count, `${f}: ${sums.length}`); assert.ok(new Set(sums).size > count / 3, `${f} quase não mexe`); }
     console.log('OK tudo');
+    // projetos das outras ferramentas, e daqui para o Sites
+    const project = (name, files) => { for (const [f, text] of Object.entries(files)) { mkdirSync(path.dirname(path.join(temp, name, f)), { recursive: true }); writeFileSync(path.join(temp, name, f), typeof text === 'string' ? text : JSON.stringify(text)); } const r = run('check', name), at = path.join(temp, name, 'showcase.json'); return { ...r, show: existsSync(at) && JSON.parse(readFileSync(at, 'utf8')) }; };
+    r = project('td', { '.easytp.json': { tool: 'topdown', base: 'web' }, 'game.js': 'window.GAME = {"name":"Sino","language":"pt","rooms":{"gruta":{"map":["#######","#..w..#","#.....#","#.....#","#######"]},"aldeia":{"title":"Aldeia","map":["TTTTT","T.P.T","TTTTT"]}}};' }); assert.equal(r.code, 0, r.text); assert.deepEqual([r.show.name, r.show.shots.map(s => s.name)], ['Sino', ['Aldeia', 'gruta']]); assert.match(r.show.shots[1].do.join(), /enter\("gruta"/);
+    r = project('pl', { '.easytp.json': { tool: 'platformer', base: 'ready' }, 'browser/index.html': '', 'recipe.json': { name: 'Salto', language: 'en', levels: [{ map: [] }, { map: [], name: 'Cave' }] } }); assert.equal(r.code, 0, r.text); assert.deepEqual([r.show.site, r.show.shots.length, r.show.shots[1].do[0], r.show.shots[1].text], ['browser', 3, 'open /#level=2', 'Cave']);
+    r = project('st', { '.easytp.json': { tool: 'sites', base: 'react' }, 'src/site.json': { name: 'Pão', languages: ['pt', 'fr'], pages: [{ title: 'Início' }, { title: { pt: 'Contacto' } }] } }); assert.equal(r.code, 0, r.text); assert.deepEqual([r.show.languages, r.show.site.folder, r.show.shots.map(s => s.name)], [['pt'], 'dist', ['Início', 'Contacto', 'No telemóvel']]);
+    assert.match(project('gd', { '.easytp.json': { tool: 'topdown', base: 'godot' } }).text, /--base web/); assert.match(project('zz', { 'a.txt': '' }).text, /nem um projeto do Platformer/);
+    r = run('site'); assert.equal(r.code, 0, r.text); const site = JSON.parse(at('site/site.json')), used = JSON.stringify(site).match(/images\/[\w-]+\.png/g); assert.equal(site.name, 'Bola: a corrida'); assert.ok(used.length); for (const f of used) png(`showcase/site/${f}`); console.log('OK ferramentas');
     // com imagens dadas não é preciso site nenhum
     cpSync(path.join(root, 'ui/sample/cave.png'), path.join(temp, 'foto.png')); write({ site: 'nada', shots: [{ name: 'x', image: 'foto.png' }], video: false, languages: ['en'] }); r = run('make', '--out', 'outra'); assert.equal(r.code, 0, r.text); assert.ok(existsSync(path.join(temp, 'outra/covers/itch.png')) && !existsSync(path.join(temp, 'outra/video.gif'))); console.log('OK sem site');
 } finally { rmSync(temp, { recursive: true, force: true }); }
