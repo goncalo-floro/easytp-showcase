@@ -19,7 +19,7 @@ Is it a game or website made with Platformer, Top-Down or Sites, or do you still
 
 `languages` can be `pt`, `en` or both, and with only one the texts are plain. In `shots`, a `name` that is the same as a room is photographed without saying how. Without `controls` and `shots` the project's own are used. Every other field of FORMAT.md also works here.
 
-Everything goes to the project's `showcase/` folder: the website is `showcase/site/`, and its game is in `play/` or `jogar/`. Run the same command again after a change. An existing website keeps its pages, and gets the new game and pictures.
+Everything goes to the project's `showcase/` folder: the website is `showcase/site/`, and its game is in `play/` or `jogar/`. Run the same command again after a change to any of those files. An existing website keeps its pages, and gets the new game and pictures.
 
 ## Any other game or website
 

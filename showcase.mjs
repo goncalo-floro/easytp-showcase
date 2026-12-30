@@ -58,7 +58,7 @@ if (o.help || command === 'help') { console.log(HELP); process.exit(); }
 if (command === 'example') { if (existsSync(given)) stop(say(`Já existe ${given}`, `${given} already exists`)); writeFileSync(given, JSON.stringify(EXAMPLE, null, 2) + '\n'); console.log(given); process.exit(); }
 if (!['check', 'shots', 'make', 'site', 'all'].includes(command)) stop(`${say('Não há esse comando', 'No such command')}: ${command}\n\n${HELP}`);
 
-let file = path.resolve(given); if (command === 'all' && existsSync(file) && statSync(file).isFile()) { try { const folder = game(file); if (folder) file = folder; } catch (e) { stop(e.message); } }
+let file = path.resolve(given); if (command === 'all' && existsSync(file) && statSync(file).isFile()) { try { const folder = game(file, say); if (folder) file = folder; } catch (e) { stop(e.message); } }
  if (existsSync(file) && statSync(file).isDirectory() || !existsSync(file) && given === 'showcase.json') {
     const folder = given === 'showcase.json' ? process.cwd() : file; file = path.join(folder, 'showcase.json');
     if (!existsSync(file)) { const { show, problem, tool } = understand(folder, say); if (problem) stop(problem); if (!texts && command !== 'all') writeFileSync(file, JSON.stringify(show, null, 2) + '\n'); if (!texts && command !== 'all') console.log(`${path.relative(process.cwd(), file) || file} (${tool})`); }
