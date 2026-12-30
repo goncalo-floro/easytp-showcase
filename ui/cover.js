@@ -4,11 +4,13 @@
 globalThis.Cover = (() => {
   const FALLBACK = "#c8281e";
   const face = (show, size) => { const f = Core.FONTS[show.cover?.font] ?? Core.FONTS.poster; return `${f[3]} ${size}px "${f[2]}", system-ui, sans-serif`; };
-  /** A cor mais viva de uma imagem, para quem ainda não escolheu nenhuma. */
+  /** Uma cor para quem ainda não escolheu nenhuma: a mais viva da imagem que não se confunda com o que lá mais há. */
   function color(image) {
-    const c = document.createElement("canvas"); c.width = c.height = 40; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(image.source, 0, 0, 40, 40); const d = g.getImageData(0, 0, 40, 40).data, bins = new Map();
-    for (let i = 0; i < d.length; i += 4) { const [r, v, b] = [d[i], d[i + 1], d[i + 2]], most = Math.max(r, v, b), least = Math.min(r, v, b), much = most ? (most - least) / most : 0; if (most < 60 || much < .3) continue; const k = `${r >> 5},${v >> 5},${b >> 5}`, o = bins.get(k) ?? [0, 0, 0, 0]; o[0] += much * much * most / 255; o[1] += r; o[2] += v; o[3] += b; o.n = (o.n ?? 0) + 1; bins.set(k, o); }
-    const best = [...bins.values()].sort((a, b) => b[0] - a[0])[0]; if (!best) return FALLBACK; const hex = `#${best.slice(1).map(v => Math.round(v / best.n).toString(16).padStart(2, "0")).join("")}`; let t = 0; while (Core.contrast(Core.mix(hex, "#000000", t), "#ffffff") < 4.6 && t < 1) t += .05; return Core.mix(hex, "#000000", Math.min(1, t));
+    const c = document.createElement("canvas"); c.width = c.height = 48; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(image.source, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data, bins = new Map();
+    for (let i = 0; i < d.length; i += 4) { const k = `${d[i] >> 5},${d[i + 1] >> 5},${d[i + 2] >> 5}`, o = bins.get(k) ?? { n: 0, at: [0, 0, 0] }; o.n++; for (const a of [0, 1, 2]) o.at[a] += d[i + a]; bins.set(k, o); }
+    const all = [...bins.values()].map(o => ({ n: o.n, at: o.at.map(v => v / o.n) })).sort((a, b) => b.n - a.n), common = all.slice(0, 2).map(o => o.at), far = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+    const score = ({ n, at }) => { const most = Math.max(...at), much = most ? (most - Math.min(...at)) / most : 0; return n < 9 || most < 70 ? 0 : much ** 2 * most / 255 * n ** .35 * Math.min(1, Math.min(...common.map(o => far(o, at))) / 130) ** 2; }, best = all.map(o => [score(o), o.at]).sort((a, b) => b[0] - a[0])[0]; if (!best?.[0]) return FALLBACK;
+    const hex = `#${best[1].map(v => Math.round(v).toString(16).padStart(2, "0")).join("")}`; if (Core.contrast(hex, "#ffffff") < 2.9) return hex; let t = 0; while (Core.contrast(Core.mix(hex, "#000000", t), "#ffffff") < 4.6) t += .04; return Core.mix(hex, "#000000", t);
   }
   /** Enche um retângulo com a imagem, à volta do ponto que interessa. focus é [x, y, zoom]. */
   function picture(g, image, x, y, w, h, focus = []) {
