@@ -22,8 +22,9 @@ Cada coisa vem na pasta do sítio para onde vai.
 - **Num comando:** se o jogo ou o site abre no browser, nem precisas de tirar as imagens. Dizes que teclas carregar, e ele joga, tira-as e grava o vídeo.
 
 ```bash
-easytp install goncalo-floro/easytp-showcase
+easytp install showcase
 easytp showcase                                  # abre a interface
+easytp help showcase                  # os comandos todos
 
 npx github:goncalo-floro/easytp-showcase example # escreve um showcase.json para começares
 npx github:goncalo-floro/easytp-showcase make    # faz tudo

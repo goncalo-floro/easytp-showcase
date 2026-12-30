@@ -5,8 +5,8 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdir
 import { createRequire } from 'node:module';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { parseArgs } from 'node:util';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { start } from './cli/help.mjs';
 import './ui/core.js';
 import { film, shoot, wrong } from './cli/play.mjs';
 import { make } from './cli/make.mjs';
@@ -15,48 +15,11 @@ import { game, website } from './cli/website.mjs';
 import { open } from './cli/serve.mjs';
 
 const pt = /^pt/i.test(process.env.EASY_TEMPLATES_LANG || process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale), say = (a, b) => pt ? a : b, stop = text => { console.error(text); process.exit(1); };
-const HELP = say(`Montra: imagens, capas, vídeo e textos para mostrar um jogo ou um site.
-
-  showcase example               escreve um showcase.json para começares
-  showcase check [showcase.json] diz o que falta, sem abrir nada
-  showcase shots [showcase.json] tira só as imagens, para veres se os passos estão bem
-  showcase all JOGO [textos.json] tudo de uma vez. JOGO é a pasta de um projeto das outras
-                                 ferramentas, ou o game.json ou recipe.json, e aí faz
-                                 também o jogo: imagens, capas, vídeo, textos, e um site com o
-                                 jogo lá dentro. No fim corre os testes do jogo e do site
-  showcase make  [showcase.json] faz tudo, menos o site
-  showcase site  [showcase.json] prepara um site para a ferramenta Sites, com estes textos e imagens
-
-  Em vez do ficheiro podes dar a pasta de um projeto feito com o Platformer, o Top-Down
-  ou o Sites: se ainda não tiver um showcase.json, é escrito sozinho.
-
-  --out PASTA     onde fica (normal: showcase, ao lado do showcase.json)
-  --only NOME     com shots, tira só essa imagem
-  --no-video      sem vídeo nem GIF`, `Showcase: pictures, covers, video and texts to show a game or a website.
-
-  showcase example               writes a showcase.json to start from
-  showcase check [showcase.json] says what is missing, without opening anything
-  showcase shots [showcase.json] takes only the pictures, to see if the steps are right
-  showcase all GAME [texts.json]  everything at once. GAME is the folder of a project from the
-                                 other tools, or its game.json or recipe.json, and then
-                                 the game is made too: pictures, covers, video, texts, and a website
-                                 with the game inside. Then it runs the game's and the site's tests
-  showcase make  [showcase.json] makes everything but the website
-  showcase site  [showcase.json] prepares a website for the Sites tool, with these texts and pictures
-
-  Instead of the file, you can give the folder of a project made with Platformer, Top-Down
-  or Sites: if it has no showcase.json yet, one is written by itself.
-
-  --out FOLDER    where it goes (normally: showcase, next to showcase.json)
-  --only NAME     with shots, takes only that picture
-  --no-video      no video and no GIF`);
 const EXAMPLE = { name: say('O meu jogo', 'My game'), tagline: say('Uma frase a dizer o que é.', 'One sentence saying what it is.'), about: say('Um ou dois parágrafos.', 'A paragraph or two.'), features: [say('Níveis: dez, cada um mais difícil', 'Levels: ten, each one harder')], controls: [[say('Setas', 'Arrows'), say('andar', 'walk')]], links: { play: '', code: '' }, tags: [], languages: [say('pt', 'en')], site: '.', shots: [{ name: 'menu', do: [] }, { name: say('jogo', 'game'), do: ['press Enter', 'hold ArrowRight 1'], text: say('Salta por cima de tudo', 'Jump over everything') }], cover: { layout: 'split', font: 'poster' }, video: { do: ['press Enter', 'hold ArrowRight 2'], from: 1 } };
 
-let args; try { args = parseArgs({ allowPositionals: true, options: { out: { type: 'string' }, only: { type: 'string' }, 'no-video': { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } }); } catch (e) { stop(e.message); }
+const args = start(fileURLToPath(new URL('.', import.meta.url)), { '': ['GUIDE.md', 'FORMAT.md'] }, { out: { type: 'string' }, only: { type: 'string' }, 'no-video': { type: 'boolean' } });
 const { values: o, positionals: [command = 'help', given = 'showcase.json', texts] } = args;
-if (o.help || command === 'help') { console.log(HELP); process.exit(); }
 if (command === 'example') { if (existsSync(given)) stop(say(`Já existe ${given}`, `${given} already exists`)); writeFileSync(given, JSON.stringify(EXAMPLE, null, 2) + '\n'); console.log(given); process.exit(); }
-if (!['check', 'shots', 'make', 'site', 'all'].includes(command)) stop(`${say('Não há esse comando', 'No such command')}: ${command}\n\n${HELP}`);
 
 let file = path.resolve(given); if (command === 'all' && existsSync(file) && statSync(file).isFile()) { try { const folder = game(file, say); if (folder) file = folder; } catch (e) { stop(e.message); } }
  if (existsSync(file) && statSync(file).isDirectory() || !existsSync(file) && given === 'showcase.json') {
