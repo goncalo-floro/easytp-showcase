@@ -32,7 +32,7 @@ export async function make(browser, show, pics, clip, out, { tell }) {
             write('video.gif', Buffer.from(await page.evaluate(async () => data(await Film.gif(film))), 'base64'));
         }
         const name = Core.slug(show.name), gif = made.includes('video.gif'); for (const [file, text] of Object.entries(Core.texts(show, { gif }))) write(file, text);
-        for (const s of show.shots) { const n = `${Core.slug(s.name)}.png`; for (const to of [`buildbyus/${name}`, 'github/media']) { mkdirSync(path.join(out, to), { recursive: true }); copyFileSync(path.join(out, 'shots', n), path.join(out, to, n)); } } if (gif) copyFileSync(path.join(out, 'video.gif'), path.join(out, 'github/media/video.gif'));
+        for (const s of show.shots) { const n = `${Core.slug(s.name)}.png`; for (const [to, as] of [[`buildbyus/${name}`, `${Core.inPage(s)}.png`], ['github/media', n]]) { mkdirSync(path.join(out, to), { recursive: true }); copyFileSync(path.join(out, 'shots', n), path.join(out, to, as)); } } if (gif) copyFileSync(path.join(out, 'video.gif'), path.join(out, 'github/media/video.gif'));
         const best = ['page', 'social', 'itch', 'square'].find(s => made.includes(`covers/${s}.png`)); if (best) copyFileSync(path.join(out, `covers/${best}.png`), path.join(out, `buildbyus/${name}/capa.png`)); return made;
     } finally { await page.close().catch(() => {}); server.closeAllConnections(); server.close(); }
 }

@@ -45,10 +45,14 @@ globalThis.Core = (() => {
   }
 
   // ---------- os textos ----------
-  const W = { pt: { play: "Jogar", download: "Descarregar", code: "Ver o código", what: "O que tem", how: "Como se joga", by: "Feito por", shots: "Imagens" }, en: { play: "Play", download: "Download", code: "See the code", what: "What's in it", how: "How to play", by: "Made by", shots: "Pictures" } };
+  const W = { pt: { play: "Jogar", see: "Experimentar", download: "Descarregar", code: "Ver o código", what: "O que tem", how: "Como se joga", by: "Feito por", shots: "Imagens" }, en: { play: "Play", see: "Try it", download: "Download", code: "See the code", what: "What's in it", how: "How to play", by: "Made by", shots: "Pictures" } };
   const safe = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]), paragraphs = t => t.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
   const caption = (s, lang) => say(s.text, lang).trim() || s.name, used = show => show.shots ?? [];
-  const parts = (show, lang) => ({ tag: say(show.tagline, lang).trim(), about: paragraphs(say(show.about, lang)), features: list(show.features).map(f => say(f, lang).trim()).filter(Boolean), controls: list(show.controls).map(c => c.map(t => say(t, lang).trim())).filter(c => c[0] && c[1]), w: W[lang] ?? W.en, links: Object.entries(show.links ?? {}).filter(([, v]) => v) });
+  /** Só se joga um jogo: o resto experimenta-se. */
+  const words = (show, lang) => { const w = W[lang] ?? W.en, game = list(show.controls).length || list(show.tags).some(t => /^(jogo|game)/i.test(t)); return { ...w, play: game ? w.play : w.see }; };
+  /** Na pasta do Build By Us, capa.png é a capa do projeto. */
+  const inPage = s => slug(s.name) === "capa" ? "capa-2" : slug(s.name);
+  const parts = (show, lang) => ({ tag: say(show.tagline, lang).trim(), about: paragraphs(say(show.about, lang)), features: list(show.features).map(f => say(f, lang).trim()).filter(Boolean), controls: list(show.controls).map(c => c.map(t => say(t, lang).trim())).filter(c => c[0] && c[1]), w: words(show, lang), links: Object.entries(show.links ?? {}).filter(([, v]) => v) });
   const bold = (f, open, close, clean = t => t) => { const m = /^([^:.]{2,40}):\s+(.+)$/s.exec(f); return m ? `${open}${clean(m[1])}:${close} ${clean(m[2])}` : clean(f); };
   const rows = blocks => blocks.filter(Boolean).join("\n\n") + "\n";
   /** Para colar na página do itch.io, no modo HTML. */
@@ -56,11 +60,11 @@ globalThis.Core = (() => {
   /** O README. at é a pasta das imagens; video diz que há um GIF. */
   const readme = (show, lang, { at = "media/", gif = false } = {}) => { const p = parts(show, lang), [first, ...rest] = used(show), pic = s => `![${caption(s, lang).replace(/[[\]]/g, "")}](${at}${slug(s.name)}.png)`; return rows([`# ${show.name}`, p.tag, gif ? `![${show.name}](${at}video.gif)` : first && pic(first), p.links.length && p.links.map(([k, v]) => `**[${p.w[k]}](${v})**`).join(" | "), ...p.about, p.features.length && `## ${p.w.what}\n\n${p.features.map(f => `- ${bold(f, "**", "**")}`).join("\n")}`, p.controls.length && `## ${p.w.how}\n\n${p.controls.map(([k, d]) => `- **${k}**: ${d}`).join("\n")}`, (gif ? used(show) : rest).length > 0 && `## ${p.w.shots}\n\n${(gif ? used(show) : rest).map(pic).join("\n\n")}`, show.license && `${lang === "pt" ? "Licença" : "License"}: ${show.license}.`]); };
   /** A página do Build By Us: sem título, porque já lá está. */
-  const page = (show, lang) => { const p = parts(show, lang), [first, ...rest] = used(show), pic = s => `![${caption(s, lang).replace(/[[\]]/g, "")}](${slug(s.name)}.png)`; return rows([...(p.about.length ? p.about : [p.tag]), first && pic(first), p.features.length && `## ${p.w.what}\n\n${p.features.map(f => `- ${bold(f, "**", "**")}`).join("\n")}`, ...rest.map(pic), p.controls.length && `## ${p.w.how}\n\n${p.controls.map(([k, d]) => `- **${k}**: ${d}`).join("\n")}`]); };
+  const page = (show, lang) => { const p = parts(show, lang), [first, ...rest] = used(show), pic = s => `![${caption(s, lang).replace(/[[\]]/g, "")}](${inPage(s)}.png)`; return rows([...(p.about.length ? p.about : [p.tag]), first && pic(first), p.features.length && `## ${p.w.what}\n\n${p.features.map(f => `- ${bold(f, "**", "**")}`).join("\n")}`, ...rest.map(pic), p.controls.length && `## ${p.w.how}\n\n${p.controls.map(([k, d]) => `- **${k}**: ${d}`).join("\n")}`]); };
   /** O projeto.json do Build By Us. */
   function project(show) {
     const langs = languages(show), both = f => { const o = Object.fromEntries(langs.map(l => [l, f(l)])); return langs.length > 1 ? o : o[langs[0]]; }, github = /^https:\/\/github\.com\/([^/]+\/[^/#?]+)/.exec(show.links?.code ?? "")?.[1]?.replace(/\.git$/, "");
-    const links = Object.entries(show.links ?? {}).filter(([k, v]) => v && !(k === "code" && github)).map(([k, v]) => ({ texto: both(l => W[l][k]), url: v })), people = list(show.people).filter(isText).map(p => ({ github: p.replace(/^@/, "") }));
+    const links = Object.entries(show.links ?? {}).filter(([k, v]) => v && !(k === "code" && github)).map(([k, v]) => ({ texto: both(l => words(show, l)[k]), url: v })), people = list(show.people).filter(isText).map(p => ({ github: p.replace(/^@/, "") }));
     return JSON.stringify({ publicar: true, nome: show.name, descricao: both(l => say(show.tagline, l).trim() || show.name), tags: list(show.tags), ...(show.color && { cor: show.color }), capa: "capa.png", ...(links.length && { links }), ...(github && { repositorio: github }), ...(people.length && { pessoas: people }) }, null, 2) + "\n";
   }
   /** Um texto curto para partilhar. Cabe em 280 caracteres, com a ligação a contar 23. */
@@ -68,5 +72,5 @@ globalThis.Core = (() => {
   /** Todos os ficheiros de texto: { caminho: texto }. */
   function texts(show, more) { const out = {}, langs = languages(show); langs.forEach((l, i) => { const end = i ? `.${l}` : ""; out[`itch/${i ? `page.${l}` : "page"}.html`] = itch(show, l); out[`github/README${end}.md`] = readme(show, l, more); out[`social/post${end}.txt`] = post(show, l); out[`buildbyus/${slug(show.name)}/pagina${l === "pt" || !i && !langs.includes("pt") ? "" : `.${l}`}.md`] = page(show, l); }); out[`buildbyus/${slug(show.name)}/projeto.json`] = project(show); return out; }
   const parse = text => JSON.parse(text.replace(/^\uFEFF/, "").replace(/^[^{]*?(?=\{)/, "").replace(/\}[^}]*$/, "}"));
-  return { SIZES, LAYOUTS, FONTS, LANGUAGES, MOVIE, GIF, KEYS, check, say, languages, slug, contrast, mix, inkOn, caption, itch, readme, page, project, post, texts, parse, list };
+  return { inPage, SIZES, LAYOUTS, FONTS, LANGUAGES, MOVIE, GIF, KEYS, check, say, languages, slug, contrast, mix, inkOn, caption, itch, readme, page, project, post, texts, parse, list };
 })();
