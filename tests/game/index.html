@@ -1,0 +1,4 @@
+<!DOCTYPE html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bola</title>
+<style>body{margin:0;background:#123a6b;color:#fff;font:24px sans-serif}#ball{position:fixed;left:40px;top:50vh;width:60px;height:60px;border-radius:50%;background:#ffb000}</style>
+<h1>Bola</h1><p id="state">Carrega em Enter</p><button onclick="state.textContent='Loja'">Loja</button><div id="ball"></div>
+<script>let x=40,keys={},on=false;addEventListener("keydown",e=>{keys[e.key]=1;if(e.key==="Enter"){on=true;state.textContent="A jogar"}});addEventListener("keyup",e=>delete keys[e.key]);(function f(){if(on&&keys.ArrowRight)x+=5;ball.style.left=x+"px";requestAnimationFrame(f)})()</script></html>

@@ -1,0 +1,12 @@
+{
+  "easytp": 1,
+  "id": "showcase",
+  "name": { "pt": "Montra", "en": "Showcase" },
+  "version": "0.1.0",
+  "description": {
+    "pt": "Faz as capas, o vídeo, o GIF e os textos para mostrar o teu jogo ou site no itch.io, no GitHub e no Build By Us.",
+    "en": "Make the covers, video, GIF and texts to show your game or website on itch.io, GitHub and Build By Us."
+  },
+  "bases": { "pack": { "pt": "Pasta pronta a publicar", "en": "Folder ready to publish" } },
+  "options": {}
+}

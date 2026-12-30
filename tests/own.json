@@ -1,0 +1,153 @@
+{
+ "speak": "pt",
+ "language": "pt-PT",
+ "tests": [
+  {
+   "name": "Exemplo e voltar atrás",
+   "do": [
+    "click Ver um exemplo",
+    "see As tuas imagens",
+    "click Clica para continuar",
+    "click Clica para continuar",
+    "gone Clica para continuar",
+    "count .card = 3",
+    "type Nome = Outro nome",
+    "js Show().name === 'Outro nome'",
+    "click Desfazer",
+    "js Show().name === 'O sino da aldeia'",
+    "click Refazer",
+    "js Show().name === 'Outro nome'",
+    "wait 1500",
+    "reload",
+    "see O projeto",
+    "js Show().name === 'Outro nome'"
+   ]
+  },
+  {
+   "name": "Ordem e tirar",
+   "do": [
+    "click Ver um exemplo",
+    "see As tuas imagens",
+    "click Clica para continuar",
+    "click Clica para continuar",
+    "gone Clica para continuar",
+    "click Mais tarde: Aldeia",
+    "js Show().shots.map(s => s.name).join() === 'Gruta,Aldeia,Floresta'",
+    "click Tirar: Gruta",
+    "count .card = 2",
+    "click Começar outra",
+    "click Começar outra (2)",
+    "see Põe o teu projeto na montra",
+    "wait 1500",
+    "reload",
+    "see Põe o teu projeto na montra"
+   ]
+  },
+  {
+   "name": "Capa",
+   "do": [
+    "click Ver um exemplo",
+    "see As tuas imagens",
+    "click Clica para continuar",
+    "click Clica para continuar",
+    "gone Clica para continuar",
+    "click \"Capa\"",
+    "click Clica para continuar",
+    "click Clica para continuar",
+    "click Clica para continuar",
+    "gone Clica para continuar",
+    "click Telemóvel",
+    "js Show().cover.layout === 'phone'",
+    "click itch.io 630×500",
+    "js document.querySelector('.big').width === 630",
+    "check Mostrar a frase",
+    "js Show().cover.tagline === true",
+    "click Cortada",
+    "drag .big by -60 0",
+    "js Show().shots.some(s => s.focus)",
+    "js (() => { const c = document.querySelector('.big'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return new Set(d.filter((_, i) => i % 4 === 0)).size > 20; })()"
+   ]
+  },
+  {
+   "name": "Vídeo",
+   "do": [
+    "click Ver um exemplo",
+    "see As tuas imagens",
+    "click Clica para continuar",
+    "click Clica para continuar",
+    "gone Clica para continuar",
+    "click \"Vídeo\"",
+    "click Clica para continuar",
+    "gone Clica para continuar",
+    "uncheck Abrir e fechar com o nome",
+    "js Pics.film().scenes.length === 3",
+    "check Abrir e fechar com o nome",
+    "js Pics.film().scenes.length === 5"
+   ]
+  },
+  {
+   "name": "Textos em duas línguas",
+   "do": [
+    "click Ver um exemplo",
+    "see As tuas imagens",
+    "click Clica para continuar",
+    "click Clica para continuar",
+    "gone Clica para continuar",
+    "click \"Textos\"",
+    "click Clica para continuar",
+    "click Clica para continuar",
+    "gone Clica para continuar",
+    "see <h2>O que tem</h2>",
+    "click As duas",
+    "click English (2)",
+    "type O que é = A bell.",
+    "type O que tem = Bats: many",
+    "click README",
+    "see - **Bats:** many",
+    "click Português (2)",
+    "see - **Aldeia:** gente com quem falar",
+    "js Show().about.en === 'A bell.' && Show().about.pt.startsWith('Os morcegos')",
+    "type Jogar ou abrir = https://exemplo.pt",
+    "click Redes sociais",
+    "see https://exemplo.pt"
+   ]
+  },
+  {
+   "name": "Falta o nome",
+   "do": [
+    "click Ver um exemplo",
+    "see As tuas imagens",
+    "click Clica para continuar",
+    "click Clica para continuar",
+    "gone Clica para continuar",
+    "type Nome = \"\"",
+    "click Exportar",
+    "see Falta o nome do projeto."
+   ]
+  },
+  {
+   "name": "Exportar só as imagens",
+   "do": [
+    "click Ver um exemplo",
+    "see As tuas imagens",
+    "click Clica para continuar",
+    "click Clica para continuar",
+    "gone Clica para continuar",
+    "click Exportar",
+    "uncheck GIF",
+    "js (() => { const v = [...document.querySelectorAll('dialog input')][0]; if (v.checked) v.click(); return !v.checked; })()",
+    "click Fazer",
+    "see Nome do projeto"
+   ]
+  },
+  {
+   "name": "Abrir um showcase.json",
+   "do": [
+    "click Já tenho um showcase.json",
+    "type Já tenho um showcase.json = {\"name\":\"Do ficheiro\",\"shots\":[{\"name\":\"a\",\"do\":[\"press Enter\"]}],\"cover\":{\"layout\":\"wall\"},\"site\":\".\"}",
+    "click \"Abrir\"",
+    "js Show().name === 'Do ficheiro' && Show().cover.layout === 'wall' && !Show().shots.length"
+   ]
+  }
+ ]
+}
