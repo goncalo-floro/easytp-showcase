@@ -2,7 +2,7 @@
 
 Uma ferramenta para o [Easy Templates](https://github.com/goncalo-floro/easy_templates) que prepara tudo o que é preciso para mostrar um jogo ou um site: capas, vídeo, GIF e textos.
 
-### [▶ Abrir a Montra](https://goncalo-floro.github.io/easytp-showcase/)
+### [▶ Abrir a Montra](https://goncalo-floro.github.io/easytp-showcase/) · [Instalar no Claude](https://claude.ai/customize/plugins/id/c15ddbcb-fd3a-4919-8993-a1ba0aa5ac3c%40anthropic-plugin-directory?via=directory)
 
 ![A interface, com uma capa feita de três imagens de um jogo](demo/interface.png)
 
