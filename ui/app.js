@@ -58,7 +58,7 @@ const STEPS = () => ({
   try { await Cover.fonts(); } catch { notice(L("As letras não abriram. Atualiza a página.", "The typefaces didn't load. Refresh the page.")); }
   let saved = null; try { saved = JSON.parse(draft); } catch { /* sem rascunho */ } if (saved?.show?.shots) { App.show = saved.show; App.language = Core.languages(App.show)[0]; await Pics.load(); App.last = snapshot(); } refresh();
   Tutorial.setup({ steps: STEPS, page: () => App.show ? App.tab : "", lang, key: "showcase-tutorial", button: $("help"), seen: saved?.seen, save, blocked: () => !App.show }); document.body.classList.add("ready");
-  if (gift?.work?.shots) { // um jogo que vem do Platformer ou do Top-Down, já com as imagens
+  if (gift?.work?.shots) { // um jogo que vem do Platformer, do Top-Down ou da Novela, já com as imagens
     const before = App.show && snapshot(), g = gift.work; await begin({ ...g, shots: g.shots.map(s => ({ ...s, image: { file: gift.files[s.image], name: `${s.name}.png` } })) }); App.show.color ??= Cover.color(Pics.map().values().next().value); App.last = snapshot(); if (before) App.past = [before]; clearTimeout(saving); easytp.save(draftOf()); refresh();
   }
 })();
