@@ -1,12 +1,12 @@
 This tool makes everything needed to show a finished game or website: screenshots taken while it is really played, covers in the right sizes, a video, a GIF, and the texts for itch.io, a README, Build By Us and social media. Don't write screenshot scripts, don't crop pictures by hand and don't read the tool's code.
 
-## A project from Platformer, Top-Down or Sites
+## A project from Platformer, Top-Down, Novel or Sites
 
-Is it a game or website made with Platformer, Top-Down or Sites, or do you still have to make it? Then skip the next part, and FORMAT.md too. One command does the whole job:
+Is it a game or website made with Platformer, Top-Down, Novel or Sites, or do you still have to make it? Then skip the next part, and FORMAT.md too. One command does the whole job:
 
 `TOOL all GAME texts.json`
 
-`GAME` is the project's folder, or the `game.json` (Top-Down) or `recipe.json` (Platformer) that you wrote, and then the game is made first. It takes the pictures, makes the covers, films the game being played, writes the texts, makes a website with the game inside it and a play button, and runs the tests of both. It ends with `OK` for each one. That is the check: don't write tests, players or websites yourself. Look at one picture at the end, `showcase/covers/page.png`.
+`GAME` is the project's folder, or the `game.json` (Top-Down), `recipe.json` (Platformer) or `story.json` (Novel) that you wrote, and then the game is made first. It takes the pictures, makes the covers, films the game being played, writes the texts, makes a website with the game inside it and a play button, and runs the tests of both. It ends with `OK` for each one. That is the check: don't write tests, players or websites yourself. Look at one picture at the end, `showcase/covers/page.png`.
 
 `texts.json` has only what the project doesn't say. Every part is optional:
 
@@ -17,7 +17,7 @@ Is it a game or website made with Platformer, Top-Down or Sites, or do you still
   "shots": [{ "name": "village", "text": { "pt": "…", "en": "The village" } }] }
 ```
 
-`languages` can be `pt`, `en` or both, and with only one the texts are plain. In `shots`, a `name` that is the same as a room is photographed without saying how. Without `controls` and `shots` the project's own are used. Every other field of FORMAT.md also works here.
+`languages` can be `pt`, `en` or both, and with only one the texts are plain. In `shots`, a `name` that is the same as a room or a chapter is photographed without saying how. Without `controls` and `shots` the project's own are used. Every other field of FORMAT.md also works here.
 
 Everything goes to the project's `showcase/` folder: the website is `showcase/site/`, and its game is in `play/` or `jogar/`. Run the same command again after a change to any of those files. An existing website keeps its pages, and gets the new game and pictures.
 

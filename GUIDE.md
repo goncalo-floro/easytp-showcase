@@ -67,4 +67,4 @@ Com `do`, grava o jogo a ser jogado, e `from` é o número de passos a deixar de
 
 ## Sem o escrever
 
-Em vez do ficheiro, dá a pasta de um projeto feito com o [Platformer](https://github.com/goncalo-floro/easytp-platformer), o [Top-Down](https://github.com/goncalo-floro/easytp-topdown) ou o [Sites](https://github.com/goncalo-floro/easytp-sites), e ele é escrito por ti. Um ficheiro que já lá esteja nunca é mudado.
+Em vez do ficheiro, dá a pasta de um projeto feito com o [Platformer](https://github.com/goncalo-floro/easytp-platformer), o [Top-Down](https://github.com/goncalo-floro/easytp-topdown), a [Novela](https://github.com/goncalo-floro/easytp-novel) ou o [Sites](https://github.com/goncalo-floro/easytp-sites), e ele é escrito por ti. Um ficheiro que já lá esteja nunca é mudado.

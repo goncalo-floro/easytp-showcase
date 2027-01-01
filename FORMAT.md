@@ -67,4 +67,4 @@ With `do`, the game is recorded while it is played, and `from` is the number of 
 
 ## Without writing it
 
-Give the folder of a project made with [Platformer](https://github.com/goncalo-floro/easytp-platformer), [Top-Down](https://github.com/goncalo-floro/easytp-topdown) or [Sites](https://github.com/goncalo-floro/easytp-sites) instead of the file, and it is written for you. A file that is already there is never changed. `showcase site showcase.json` goes the other way: it writes a `site.json` for Sites.
+Give the folder of a project made with [Platformer](https://github.com/goncalo-floro/easytp-platformer), [Top-Down](https://github.com/goncalo-floro/easytp-topdown), [Novel](https://github.com/goncalo-floro/easytp-novel) or [Sites](https://github.com/goncalo-floro/easytp-sites) instead of the file, and it is written for you. A file that is already there is never changed. `showcase site showcase.json` goes the other way: it writes a `site.json` for Sites.
