@@ -10,6 +10,8 @@ function spot(room) {
 }
 /** T escolhe a língua; com duas, dá as duas. */
 const speaker = langs => (pt, en) => langs.length > 1 ? { pt, en } : langs[0] === 'pt' ? pt : en;
+/** Os jogos do Platformer 1.3.0 ou mais novo jogam-se sozinhos com #film no endereço. */
+const films = folder => { try { return readFileSync(path.join(folder, 'browser', 'game.js'), 'utf8').includes('|film'); } catch { return false; } };
 const MAKE = {
     topdown(folder, base, own) {
         const file = path.join(folder, 'game.js'); if (!existsSync(file)) return 'web'; const game = json(readFileSync(file, 'utf8')), langs = own.languages ?? [game.language === 'pt' ? 'pt' : 'en'], T = speaker(langs), one = (pt, en) => langs[0] === 'pt' ? pt : en, ids = Object.keys(game.rooms), first = ids.find(id => game.rooms[id].map.some(m => m.includes('P'))) ?? ids[0], big = id => game.rooms[id].map.length * game.rooms[id].map[0].length;
@@ -20,7 +22,9 @@ const MAKE = {
     platformer(folder, base, own) {
         if (!existsSync(path.join(folder, 'browser', 'index.html'))) return 'ready'; const at = path.join(folder, 'recipe.json'), game = existsSync(at) ? json(readFileSync(at, 'utf8')) : { name: path.basename(folder) }, langs = own.languages ?? [game.language === 'pt' ? 'pt' : 'en'], T = speaker(langs), one = (pt, en) => langs[0] === 'pt' ? pt : en, levels = Array.isArray(game.levels) ? game.levels.length : 1, open = "js document.getElementById('message').hidden || getComputedStyle(document.getElementById('message')).display === 'none'";
         const shots = Array.from({ length: Math.min(3, levels) }, (_, i) => { const title = String(game.levels?.[i]?.name ?? game.levels?.[i]?.title ?? ''); return { name: `${one('Nível', 'Level')} ${i + 1}`, do: [`open /#level=${i + 1}`, open, 'wait 1500', 'hold ArrowRight 0.5', 'hold ArrowUp 0.2'], text: langs.length > 1 ? T(`Nível ${i + 1}`, `Level ${i + 1}`) : title || `${one('Nível', 'Level')} ${i + 1}` }; }); shots.push({ name: 'Menu', do: ['open /', open, 'wait 2000'] });
-        return { name: game.name, languages: langs, ...(langs.length === 1 && { tagline: game.description }), controls: [[T('Setas ou WASD', 'Arrows or WASD'), T('andar', 'walk')], [T('Espaço', 'Space'), T('saltar', 'jump')]], tags: [one('jogo', 'game'), 'web'], site: 'browser', shots };
+        return { name: game.name, languages: langs, ...(langs.length === 1 && { tagline: game.description }), controls: [[T('Setas ou WASD', 'Arrows or WASD'), T('andar', 'walk')], [T('Espaço', 'Space'), T('saltar', 'jump')]], tags: [one('jogo', 'game'), 'web'], site: 'browser', shots,
+            // o jogo joga-se sozinho: uns segundos de cada nível, a saída e o ecrã do fim
+            ...(films(folder) && { video: { do: ['open /#film', open, 'js new Promise(done => { const t = setInterval(() => window.filmed && (clearInterval(t), done(true)), 200); })'], from: 2 } }) };
     },
     sites(folder, base) {
         const at = ['site.json', 'src/site.json'].map(f => path.join(folder, f)).find(existsSync); if (!at) return 'html'; const site = json(readFileSync(at, 'utf8')), langs = (site.languages ?? ['en']).filter(l => ['pt', 'en'].includes(l)), l = langs[0] ?? 'en', text = v => typeof v === 'string' ? v : langs.length > 1 ? { pt: v?.pt ?? '', en: v?.en ?? '' } : v?.[l] ?? '', pages = (site.pages ?? []).slice(1, 3), T = (pt, en) => l === 'pt' ? pt : en;

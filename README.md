@@ -36,7 +36,7 @@ O comando precisa do [Node](https://nodejs.org). O browser instala-se sozinho na
 
 - **Fizeste o jogo no [Platformer](https://github.com/goncalo-floro/easytp-platformer) ou no [Top-Down](https://github.com/goncalo-floro/easytp-topdown)?** No Exportar de lá, "Fazer capas e vídeo" traz as imagens para aqui.
 - **Queres um site?** No Exportar daqui, "Fazer um site com isto" abre o [Sites](https://github.com/goncalo-floro/easytp-sites) com os textos e as imagens no lugar.
-- **No comando:** `showcase all PASTA` percebe sozinho um projeto do Platformer, do Top-Down ou do Sites. Faz as imagens, as capas, o vídeo e um site com o jogo lá dentro, e no fim corre os testes.
+- **No comando:** `showcase all PASTA` percebe sozinho um projeto do Platformer, do Top-Down ou do Sites. Faz as imagens, as capas, um vídeo do jogo a jogar-se sozinho e um site com o jogo lá dentro, e no fim corre os testes.
 
 ## Para uma IA
 
